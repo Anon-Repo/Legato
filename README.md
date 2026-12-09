@@ -6,10 +6,14 @@ language models, on your own GPU, without its source code. This release,
 same image, tools and steps on both. You get:
 
 - **the image** `legato.sif` (Apptainer; package `legato` of this
-  account, tag `v1`): the runtime and the tools;
+  account, tag `v1`): all of Legato's code, packaged and compiled: the
+  runtime (a compiled binary module), the tools and every Python package
+  they need. Nothing else to install or build to run Legato (the baselines
+  below have environments of their own);
 - **the artifacts**: Legato's prebuilt engines for 12 models, one download a
   model and GPU (`legato-fetch`, from this repository's release `v1`);
-- **the tools** (open, in `python/legato_tools/`, also inside the image):
+- **the tools** (open source; already in the image, `python/legato_tools/`
+  is a copy to read):
   `legato-bench` (time per decode step), `legato-check` (correctness against
   Hugging Face references), `legato-compare` (tables), `legato-fetch`;
 - **baseline scripts** (`baselines/`): SGLang 0.5.18, vLLM 0.34.0 and
@@ -142,7 +146,11 @@ step.
 
 ## What is in the image
 
-The runtime (a compiled module), the tools, Python 3.12 with PyTorch 2.13
+All of Legato's code is packaged and compiled in the image: you need only
+Apptainer, the NVIDIA driver, the models' checkpoints and Legato's
+artifacts (`legato-fetch`), no pip install and no build. It holds the
+runtime (a compiled binary module, no Python source), the tools, Python
+3.12 with PyTorch 2.13
 (CUDA 13.0), FlashInfer 0.6.17 and Hugging Face transformers
 (`legato.requirements.lock` lists every package). No compiler and no
 source code of Legato's compiler are included; the engines are compiled
