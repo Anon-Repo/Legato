@@ -1,0 +1,6 @@
+sglang: python 3.10.21 torch 2.13.0+cu130 CUDA 13.0
+sglang: 214 packages, env 11G, file-URL entries 0
+vllm: python 3.12.16 torch 2.14.0+cu130 CUDA 13.0
+vllm: 201 packages, env 10G, file-URL entries 0
+trtllm: python 3.12.16 torch 2.14.0+cu130 CUDA 13.0
+trtllm: 268 packages, env 13G, file-URL entries 1

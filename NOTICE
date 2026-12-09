@@ -1,0 +1,17 @@
+Legato test release
+Copyright 2026 The Legato authors (anonymous for review)
+
+The tools in this repository are licensed under the Apache License,
+Version 2.0 (see LICENSE).
+
+The engines in the artifacts include GPU kernels and helpers (TMA, barrier
+and wgmma wrappers; Hopper linear, attention, normalization, activation,
+embedding and argmax kernels) adapted from the Mirage project
+(https://github.com/mirage-project/mirage), Copyright 2025 CMU, licensed
+under the Apache License, Version 2.0.
+
+The artifacts also include modules built from FlashInfer
+(https://github.com/flashinfer-ai/flashinfer), licensed under the Apache
+License, Version 2.0. The image contains third-party Python packages, each
+with its own licence in its installed metadata
+(/opt/legato/venv/lib/python3.12/site-packages/*.dist-info).
