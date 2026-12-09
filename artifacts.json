@@ -1,6 +1,6 @@
 {
  "format": 1,
- "release": "h100-v1",
+ "release": "v1",
  "target": "h100 (sm_90a, 132 SMs)",
  "models": [
   {

@@ -198,7 +198,7 @@ BF16_LIMITS = {"name": "bf16", "over": BF16_OVER, "median": BF16_MEDIAN, "p99": 
 # The FP8 (W8A8, block-128) models against their bf16 W8A8 reference
 # (2026-12-09): each limit the larger of BF16's and
 # MARGIN x the largest of the FP8 models whose fp32 check passes (Qwen3-8B-FP8
-# and 14B-FP8, legato-check --bf16-only, results/h100/fp8_calib:
+# and 14B-FP8, legato-check --bf16-only, on H100:
 # median 0.500 in all four groups, p99 1.50, over tol 176 of 41943). Only the
 # median rises (0.3125 -> 0.625): every FP8 model's is 0.500, two bf16 ulps,
 # from the FP8 MMA's accumulation (about 14 bits); p99 and steps over tol stay

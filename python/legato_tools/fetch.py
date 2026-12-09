@@ -26,7 +26,7 @@ import urllib.error
 import urllib.request
 
 VERSION = "0.1"
-DEFAULT_URL = "https://github.com/Anon-Repo/Legato/releases/download/h100-v1"
+DEFAULT_URL = "https://github.com/Anon-Repo/Legato/releases/download/v1"
 MARK = ".legato-pack"          # in a model's directory: the sha256 of its pack
 
 

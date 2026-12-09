@@ -1,11 +1,14 @@
-# Legato: test release for NVIDIA H100
+# Legato: test release
 
 This repository lets you run and measure Legato, a decode engine for large
-language models, on your own H100, without its source code. You get:
+language models, on your own GPU, without its source code. This release,
+`v1`, runs on NVIDIA Hopper (H100) and Blackwell (B300) GPUs, with the
+same image, tools and steps on both. You get:
 
-- **the image** `legato-h100.sif` (Apptainer): the runtime and the tools;
+- **the image** `legato.sif` (Apptainer; package `legato` of this
+  account, tag `v1`): the runtime and the tools;
 - **the artifacts**: Legato's prebuilt engines for 12 models, one download a
-  model (`legato-fetch`, from this repository's release `h100-v1`);
+  model and GPU (`legato-fetch`, from this repository's release `v1`);
 - **the tools** (open, in `python/legato_tools/`, also inside the image):
   `legato-bench` (time per decode step), `legato-check` (correctness against
   Hugging Face references), `legato-compare` (tables), `legato-fetch`;
@@ -15,8 +18,8 @@ language models, on your own H100, without its source code. You get:
 
 ## Requirements
 
-- An NVIDIA H100 with 132 SMs (H100 SXM5 80 GB or H100 NVL 94 GB; tested on
-  H100 NVL). H100 PCIe (114 SMs) and other GPUs are not supported.
+- An NVIDIA H100 with 132 SMs (H100 SXM5 80 GB or H100 NVL 94 GB) or an
+  NVIDIA B300 (148 SMs). H100 PCIe (114 SMs) is not supported.
 - NVIDIA driver R580 or later (CUDA 13); the image brings its own CUDA
   runtime, PyTorch and FlashInfer.
 - [Apptainer](https://apptainer.org) 1.3 or later (no root needed).
@@ -30,20 +33,20 @@ language models, on your own H100, without its source code. You get:
 git clone https://github.com/Anon-Repo/Legato && cd Legato
 
 # 1. The image (2.9 GB) and its checksum
-apptainer pull legato-h100.sif oras://ghcr.io/anon-repo/legato-h100:v1
-sha256sum -c legato-h100.sif.sha256
+apptainer pull legato.sif oras://ghcr.io/anon-repo/legato:v1
+sha256sum -c legato.sif.sha256
 
 # 2. A model's checkpoint (into your Hugging Face cache) and Legato's artifacts
 #    for it (into ~/.cache/legato/artifacts)
-apptainer exec legato-h100.sif hf download Qwen/Qwen3-8B
-apptainer exec legato-h100.sif legato-fetch --model Qwen/Qwen3-8B
+apptainer exec legato.sif hf download Qwen/Qwen3-8B
+apptainer exec legato.sif legato-fetch --model Qwen/Qwen3-8B
 
 # 3. Time per decode step: 32 requests, prompts of 1024 tokens, 128 tokens out
-apptainer exec --nv legato-h100.sif legato-bench --model Qwen/Qwen3-8B \
+apptainer exec --nv legato.sif legato-bench --model Qwen/Qwen3-8B \
     --batch 32 --length 1024 --output 128 --json results/legato_Qwen3-8B_b32.json
 
 # 4. Correctness (6 cases, about 5 minutes)
-apptainer exec --nv legato-h100.sif legato-check --model Qwen/Qwen3-8B
+apptainer exec --nv legato.sif legato-check --model Qwen/Qwen3-8B
 ```
 
 `legato-fetch --list` shows the models of the release; `legato-bench --list`
@@ -76,6 +79,14 @@ buckets 1, 8, 32, 48, 64, 96 and 128 (a batch runs in the smallest bucket
 that holds it, its other slots empty) and context classes of 2048, 5120
 and 9216 tokens (prompt + output; FP8 models: 2048). A run between buckets
 or classes is a little slower than an engine compiled for it exactly.
+
+## H100 and B300
+
+Legato compiles a separate set of engines for each GPU architecture:
+sm_90a for H100 (132 SMs) and sm_103a for B300 (148 SMs). `legato-fetch`
+downloads the set for the GPU it runs on, and the runtime refuses engines
+built for another GPU. The commands, the measurements and the checks are
+the same on both.
 
 ## What the tools measure
 
@@ -120,7 +131,7 @@ baselines' records) into a table per case with the speedups.
 bash baselines/setup.sh ~/legato_baselines sglang      # or vllm, trtllm; conda needed
 CUDA_VISIBLE_DEVICES=0 LEGATO_BASELINE_OUT=results \
     bash baselines/run.sh sglang Qwen/Qwen3-8B 32 1024 128
-apptainer exec legato-h100.sif legato-compare results/
+apptainer exec legato.sif legato-compare results/
 ```
 
 `setup.sh` makes one conda environment per engine with every package at
@@ -133,7 +144,7 @@ step.
 
 The runtime (a compiled module), the tools, Python 3.12 with PyTorch 2.13
 (CUDA 13.0), FlashInfer 0.6.17 and Hugging Face transformers
-(`legato-h100.requirements.lock` lists every package). No compiler and no
+(`legato.requirements.lock` lists every package). No compiler and no
 source code of Legato's compiler are included; the engines are compiled
 GPU code (SASS only). The tools in this repository are open source
 (Apache-2.0, `LICENSE`); see `NOTICE` for third-party code.
